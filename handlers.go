@@ -2,24 +2,24 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"net/http"
 	"time"
 )
 
 func (a *App) HandlePaste(w http.ResponseWriter, r *http.Request) {
-	data, err := io.ReadAll(r.Body)
+	data := make([]byte, a.bytesLimit)
+	n, err := r.Body.Read(data)
 	if err != nil {
 		fmt.Fprintf(w, "Error occured while reading request")
 		return
 	}
 
-	id := a.UnsafeGetID(8)
+	id := a.UnsafeGetID(a.idLen >> 1)
 	a.Set(Paste{
 		ID:        id,
-		data:      string(data),
+		data:      string(data[:n]),
 		CreatedAt: time.Now(),
-		TTL:       time.Second * 100,
+		TTL:       a.defaultTTL,
 	})
 
 	fmt.Fprint(w, id)

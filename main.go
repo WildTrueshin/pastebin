@@ -10,7 +10,10 @@ import (
 )
 
 type App struct {
-	storage Storage
+	storage    Storage
+	bytesLimit uint
+	idLen      uint
+	defaultTTL time.Duration
 }
 
 func (a *App) CollectOld(duration time.Duration) {
@@ -38,7 +41,7 @@ func (a *App) StartServer(addr string) {
 	http.HandleFunc("/paste", a.HandlePaste)
 	http.HandleFunc("/get", a.HandleGet)
 
-	go a.CollectOld(time.Minute)
+	go a.CollectOld(time.Minute * 5)
 	panic(http.ListenAndServe(addr, nil))
 }
 
@@ -53,6 +56,9 @@ func main() {
 			data: map[string]Paste{},
 			mu:   &sync.RWMutex{},
 		},
+		bytesLimit: 700,
+		idLen:      16,
+		defaultTTL: time.Hour * 24,
 	}
 
 	app.StartServer(args[1])
