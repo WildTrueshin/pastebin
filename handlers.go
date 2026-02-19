@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -9,7 +11,8 @@ import (
 func (a *App) HandlePaste(w http.ResponseWriter, r *http.Request) {
 	data := make([]byte, a.bytesLimit)
 	n, err := r.Body.Read(data)
-	if err != nil {
+	if err != nil && err != io.EOF {
+		slog.Error(fmt.Sprint(n, err))
 		fmt.Fprintf(w, "Error occured while reading request")
 		return
 	}

@@ -47,19 +47,30 @@ func (a *App) StartServer(addr string) {
 
 func main() {
 	args := os.Args
-	if len(args) < 2 {
-		fmt.Printf("Usage: %s <address>\n", args[0])
+	if len(args) < 3 {
+		fmt.Printf("Usage: %s [client|server] <address>\n", args[0])
 		return
 	}
-	app := App{
-		storage: Storage{
-			data: map[string]Paste{},
-			mu:   &sync.RWMutex{},
-		},
-		bytesLimit: 700,
-		idLen:      16,
-		defaultTTL: time.Hour * 24,
-	}
+	switch args[1] {
+	case "server":
+		{
+			app := App{
+				storage: Storage{
+					data: map[string]Paste{},
+					mu:   &sync.RWMutex{},
+				},
+				bytesLimit: 700,
+				idLen:      16,
+				defaultTTL: time.Hour * 24,
+			}
 
-	app.StartServer(args[1])
+			app.StartServer(args[2])
+
+		}
+	case "client":
+		client := Client{}
+		client.RunClient(args[2])
+	default:
+		fmt.Println("Unknown option:", args[1])
+	}
 }
