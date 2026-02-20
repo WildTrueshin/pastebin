@@ -17,15 +17,15 @@ func (a *App) HandlePaste(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id := a.UnsafeGetID(a.idLen >> 1)
+	ID := a.UnsafeGetID(a.IDLen >> 1)
 	a.Set(Paste{
-		ID:        id,
+		ID:        ID,
 		data:      string(data[:n]),
 		CreatedAt: time.Now(),
 		TTL:       a.defaultTTL,
 	})
 
-	fmt.Fprint(w, id)
+	fmt.Fprint(w, ID)
 
 }
 

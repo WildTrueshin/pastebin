@@ -14,9 +14,9 @@ func GetID(n uint) string {
 
 func (a *App) UnsafeGetID(n uint) string {
 	for {
-		id := GetID(n)
-		if _, ok := a.Get(id); !ok {
-			return id
+		ID := GetID(n)
+		if _, ok := a.Get(ID); !ok {
+			return ID
 		}
 	}
 }

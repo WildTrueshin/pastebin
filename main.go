@@ -12,7 +12,7 @@ import (
 type App struct {
 	storage    Storage
 	bytesLimit uint
-	idLen      uint
+	IDLen      uint
 	defaultTTL time.Duration
 }
 
@@ -20,17 +20,18 @@ func (a *App) CollectOld(duration time.Duration) {
 	for {
 		slog.Info("Starting check for old pastes")
 		now := time.Now()
-		ids := []string{}
+		IDs := []string{}
 		a.storage.mu.RLock()
-		for id, paste := range a.storage.data {
+		for ID, paste := range a.storage.data {
 			if paste.TTL < now.Sub(paste.CreatedAt) {
-				ids = append(ids, id)
+				IDs = append(IDs, ID)
 			}
 		}
 		a.storage.mu.RUnlock()
+
 		a.storage.mu.Lock()
-		for _, id := range ids {
-			delete(a.storage.data, id)
+		for _, ID := range IDs {
+			delete(a.storage.data, ID)
 		}
 		a.storage.mu.Unlock()
 		time.Sleep(duration)
@@ -54,13 +55,13 @@ func main() {
 	switch args[1] {
 	case "server":
 		{
-			app := App{
+			app := &App{
 				storage: Storage{
 					data: map[string]Paste{},
 					mu:   &sync.RWMutex{},
 				},
 				bytesLimit: 700,
-				idLen:      16,
+				IDLen:      16,
 				defaultTTL: time.Hour * 24,
 			}
 
