@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -18,15 +19,16 @@ type App struct {
 
 func (a *App) CollectOld(duration time.Duration) {
 	for {
-		slog.Info("Starting check for old pastes")
-		now := time.Now()
+		beg := time.Now()
 		IDs := []string{}
 		a.storage.mu.RLock()
 		for ID, paste := range a.storage.data {
-			if paste.TTL < now.Sub(paste.CreatedAt) {
+			if paste.TTL < beg.Sub(paste.CreatedAt) {
 				IDs = append(IDs, ID)
 			}
 		}
+		end := time.Now()
+		slog.Info(fmt.Sprint("Check for old pastes takes:", end.Sub(beg)))
 		a.storage.mu.RUnlock()
 
 		a.storage.mu.Lock()
@@ -52,7 +54,7 @@ func main() {
 		fmt.Printf("Usage: %s [client|server] <address>\n", args[0])
 		return
 	}
-	switch args[1] {
+	switch strings.ToLower(args[1]) {
 	case "server":
 		{
 			app := &App{

@@ -18,11 +18,11 @@ type Client struct {
 
 func (c *Client) ClientHelp() {
 	fmt.Print(`Commands:
-1. help - Help info
-2. paste - Send paste to server(reads input until Ctrl-D). Outputs key
-3. list - Lists all sent keys
-4. get [key] - Get paste by key
-5. quit
+	1. help - Help info
+	2. paste - Send paste to server(reads input until Ctrl-D). Outputs key
+	3. list - Lists all sent keys
+	4. get [key] - Get paste by key
+	5. quit
 `)
 }
 
@@ -72,7 +72,7 @@ func (c *Client) RunClient(addr string) {
 	c.reader = bufio.NewReader(os.Stdin)
 	c.addr = addr
 	for {
-		fmt.Printf("Pastebin: ")
+		fmt.Printf("[Pastebin]: ")
 		line, err := c.reader.ReadString('\n')
 		if err != nil {
 			fmt.Println(err)
@@ -86,9 +86,15 @@ func (c *Client) RunClient(addr string) {
 		switch strings.ToLower(cmds[0]) {
 		case "help":
 			c.ClientHelp()
+		case "h":
+			c.ClientHelp()
 		case "paste":
 			c.ClientPaste()
+		case "p":
+			c.ClientPaste()
 		case "list":
+			c.ClientList()
+		case "l":
 			c.ClientList()
 		case "get":
 			if len(cmds) < 2 {
@@ -96,7 +102,15 @@ func (c *Client) RunClient(addr string) {
 			} else {
 				c.ClientGet(cmds[1])
 			}
+		case "g":
+			if len(cmds) < 2 {
+				fmt.Println("get: not enough arguments")
+			} else {
+				c.ClientGet(cmds[1])
+			}
 		case "quit":
+			goto EndEventLoop
+		case "q":
 			goto EndEventLoop
 		default:
 			fmt.Println("Unknown command:", cmds[0])
